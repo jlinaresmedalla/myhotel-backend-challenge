@@ -27,7 +27,7 @@ public class SurveyResponse {
     @Column(name = "survey_score", nullable = false)
     private int score;
 
-    @Column(nullable = false)
+    @Column(name = "weight",nullable = false)
     private double weight;
 
     @Column(name = "submitted_at")

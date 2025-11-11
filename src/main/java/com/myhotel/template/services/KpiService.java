@@ -21,11 +21,11 @@ public class KpiService {
     }
 
     public List<WeightedKpiResult<String, Double>> getWeightedAverageScore() {
-        List<SurveyScoreGroupProjection> groupedScores = repository.findGroupedScoreData();
-        Map<Long, List<SurveyScoreGroupProjection>> groupedByHotel = groupByHotel(groupedScores);
+        List<SurveyScoreGroupProjection> surveyData = repository.findScoreWeightData();
+        Map<Long, List<SurveyScoreGroupProjection>> groupedByHotel = groupByHotel(surveyData);
         return groupedByHotel.values().stream()
                 .map(projectionList -> calculateWeightedAverage(
-                        projectionList.stream().map(SurveyScoreGroupProjection::getHotelName).findAny().get(),
+                        projectionList.getFirst().getHotelName(),
                         projectionList))
                 .toList();
     }
@@ -39,18 +39,18 @@ public class KpiService {
      * Calcula el promedio ponderado de las puntuaciones para un hotel dado, utilizando la fórmula:
      *
      * <pre>
-     *     weightedAverage = (Σ (score * count)) / Σ count
+     *     weightedAverage = (Σ (score * weight)) / Σ weight
      * </pre>
      *
      * Donde:
      * - `score` es la puntuación dada por los huéspedes.
-     * - `count` es la cantidad de veces que se dio esa puntuación.
+     * - `weight` es el peso que tiene el score.
      *
-     * Este método suma los productos de cada puntuación por su frecuencia (numerador) y los divide
-     * por la suma total de frecuencias (denominador).
+     * Este método suma los productos de cada puntuación por su peso (numerador) y los divide
+     * por la suma total de pesos (denominador).
      *
      * @param hotelName nombre del hotel
-     * @param projectionList lista de proyecciones con score y cantidad para ese hotel
+     * @param projectionList lista de proyecciones con score y weight para ese hotel
      * @return un DTO con el hotel y su promedio ponderado
      */
     private WeightedKpiResult<String, Double> calculateWeightedAverage(String hotelName, List<SurveyScoreGroupProjection> projectionList) {
@@ -59,7 +59,7 @@ public class KpiService {
                 .sum();
 
         double denominator = projectionList.stream()
-                .map(row -> Optional.ofNullable(row.getScoreCount()).orElse(SurveyScoreGroupProjection.DEFAULT_VAL))
+                .map(row -> Optional.ofNullable(row.getWeight()).orElse(SurveyScoreGroupProjection.DEFAULT_VAL))
                 .mapToDouble(Long::doubleValue)
                 .sum();
 
