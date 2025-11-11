@@ -1,6 +1,7 @@
 package com.myhotel.template.repositories;
 
 import com.myhotel.template.entities.SurveyResponse;
+import com.myhotel.template.projections.EmailDomainStatsProjection;
 import com.myhotel.template.projections.EmailTemplateDataProjection;
 import com.myhotel.template.projections.SurveyScoreGroupProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -46,4 +47,19 @@ public interface SurveyResultRepository extends JpaRepository<SurveyResponse, Lo
         hotels h ON s.hotel_id = h.id
     """, nativeQuery = true)
     List<SurveyScoreGroupProjection> findScoreWeightData();
+
+    /**
+     * This query retrieves the count by domain.
+     */
+    @Query(value = """
+    SELECT 
+        SUBSTRING(g.email, LOCATE('@', g.email) + 1) as domain,
+        count(*) as count
+    FROM 
+        guests g
+    GROUP BY domain
+    ORDER BY count DESC
+    """, nativeQuery = true)
+    List<EmailDomainStatsProjection> getEmailDomainStats();
+
 }

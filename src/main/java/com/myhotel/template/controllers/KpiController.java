@@ -20,4 +20,10 @@ public class KpiController {
     public ResponseEntity<?> getWeightedAverageScore() {
         return ResponseEntity.ok(service.getWeightedAverageScore());
     }
+
+    @GetMapping("/email-domain-stats")
+    public ResponseEntity<?> getEmailDomainStats() {
+        return ResponseEntity.ok(service.getEmailDomainStats());
+    }
+
 }

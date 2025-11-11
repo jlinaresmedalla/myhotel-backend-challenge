@@ -1,5 +1,6 @@
 package com.myhotel.template.services;
 
+import com.myhotel.template.models.DomainStatsResult;
 import com.myhotel.template.models.WeightedKpiResult;
 import com.myhotel.template.projections.SurveyScoreGroupProjection;
 import com.myhotel.template.repositories.SurveyResultRepository;
@@ -18,6 +19,15 @@ public class KpiService {
 
     public KpiService(SurveyResultRepository repository){
         this.repository = repository;
+    }
+
+    public List<DomainStatsResult<String, Integer>> getEmailDomainStats() {
+
+        return repository.getEmailDomainStats().stream()
+                .map(projection -> new DomainStatsResult<>(
+                        projection.getDomain(),
+                        projection.getCount()))
+                .toList();
     }
 
     public List<WeightedKpiResult<String, Double>> getWeightedAverageScore() {
