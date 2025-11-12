@@ -4,16 +4,16 @@ import java.util.Optional;
 
 public interface SurveyScoreGroupProjection {
 
-    Long DEFAULT_VAL = 1L;
+    double DEFAULT_VALUE = 1D;
 
     String getHotelName();
     Long getHotelId();
-    Long getScore();
-    Long getScoreCount();
+    Double getScore();
+    Double getWeight();
 
     default double weightedScore() {
-        Long score = Optional.ofNullable(getScore()).orElse(DEFAULT_VAL);
-        Long count = Optional.ofNullable(getScoreCount()).orElse(DEFAULT_VAL);
-        return score * count;
+        double score = Optional.ofNullable(getScore()).orElse(DEFAULT_VALUE);
+        double weight = Optional.ofNullable(getWeight()).orElse(DEFAULT_VALUE);
+        return score * weight;
     }
 }

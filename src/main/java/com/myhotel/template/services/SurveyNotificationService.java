@@ -1,9 +1,11 @@
 package com.myhotel.template.services;
+import com.myhotel.template.models.EmailTemplate;
 import com.myhotel.template.models.MessageResult;
+import com.myhotel.template.services.interfaces.ISurveyNotificationService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class SurveyNotificationService {
+public class SurveyNotificationService implements ISurveyNotificationService {
 
     private final EmailSenderService emailSenderService;
     private final EmailTemplateService emailTemplateService;
@@ -13,11 +15,13 @@ public class SurveyNotificationService {
         this.emailTemplateService = emailTemplateService;
     }
 
+    @Override
     public MessageResult notifyGuest(Long surveyResponseId) {
-        String from = emailTemplateService.getSenderName(surveyResponseId);
-        String to = emailTemplateService.getRecipe(surveyResponseId);
-        String subject = "Thank you for your feedback!";
-        String body = emailTemplateService.buildMailMessage(surveyResponseId);
-        return emailSenderService.sendEmail(from, to, subject, body);
+        EmailTemplate template = emailTemplateService.buildTemplate(surveyResponseId);
+        return emailSenderService.sendEmail(
+                template.senderName(),
+                template.recipientEmail(),
+                template.subject(),
+                template.body());
     }
 }

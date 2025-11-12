@@ -13,11 +13,9 @@ public class EmailSenderService {
     private static final Logger log = LoggerFactory.getLogger(EmailSenderService.class);
 
     private final EmailSenderProperties properties;
-    private final EmailTemplateService emailTemplateService;
 
-    public EmailSenderService(EmailSenderProperties properties, EmailTemplateService emailTemplateService) {
+    public EmailSenderService(EmailSenderProperties properties) {
         this.properties = properties;
-        this.emailTemplateService = emailTemplateService;
     }
 
     public MessageResult sendEmail(String from, String to, String subject, String body) {
@@ -36,16 +34,5 @@ public class EmailSenderService {
         }
 
         return new MessageResult(from,subject,to,body);
-    }
-
-
-    public String buildMailMessage(EmailTemplateDataProjection templateData) {
-        return String.format("Thanks %s for answering our survey. Kind regards, %s!",
-                templateData.getGuestName(),
-                templateData.getHotelName());
-    }
-
-    public EmailTemplateDataProjection getTemplateData(Long surveyResponseId) {
-        return emailTemplateService.getTemplateData(surveyResponseId);
     }
 }
