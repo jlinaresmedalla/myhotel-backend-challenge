@@ -1,6 +1,9 @@
 package com.myhotel.template.controllers;
 
-import com.myhotel.template.services.KpiService;
+import com.myhotel.template.models.ApiResponse;
+import com.myhotel.template.models.DomainStatsResult;
+import com.myhotel.template.models.WeightedKpiResult;
+import com.myhotel.template.services.interfaces.IKpiService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

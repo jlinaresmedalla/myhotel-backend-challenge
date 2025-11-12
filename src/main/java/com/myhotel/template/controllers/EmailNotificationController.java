@@ -1,6 +1,8 @@
 package com.myhotel.template.controllers;
 
-import com.myhotel.template.services.SurveyNotificationService;
+import com.myhotel.template.models.ApiResponse;
+import com.myhotel.template.models.MessageResult;
+import com.myhotel.template.services.interfaces.ISurveyNotificationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/notifications")
 public class EmailNotificationController {
-    private final SurveyNotificationService notificationService;
+    private final ISurveyNotificationService notificationService;
 
     public EmailNotificationController(SurveyNotificationService notificationService) {
         this.notificationService = notificationService;

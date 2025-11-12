@@ -4,6 +4,7 @@ import com.myhotel.template.models.DomainStatsResult;
 import com.myhotel.template.models.WeightedKpiResult;
 import com.myhotel.template.projections.SurveyScoreGroupProjection;
 import com.myhotel.template.repositories.SurveyResultRepository;
+import com.myhotel.template.services.interfaces.IKpiService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.stream.Collectors;
 
 
 @Service
-public class KpiService {
+public class KpiService implements IKpiService {
 
     private final SurveyResultRepository repository;
 
@@ -21,16 +22,16 @@ public class KpiService {
         this.repository = repository;
     }
 
-    public List<DomainStatsResult<String, Integer>> getEmailDomainStats() {
+    @Override
+    public List<DomainStatsResult> getEmailDomainStats() {
 
         return repository.getEmailDomainStats().stream()
-                .map(projection -> new DomainStatsResult<>(
-                        projection.getDomain(),
-                        projection.getCount()))
-                .toList();
+                .map(projection -> new DomainStatsResult(projection.getDomain(), projection.getCount())
+                ).toList();
     }
 
-    public List<WeightedKpiResult<String, Double>> getWeightedAverageScore() {
+    @Override
+    public List<WeightedKpiResult> getWeightedAverageScore() {
         List<SurveyScoreGroupProjection> surveyData = repository.findScoreWeightData();
         Map<Long, List<SurveyScoreGroupProjection>> groupedByHotel = groupByHotel(surveyData);
         return groupedByHotel.values().stream()
@@ -63,19 +64,19 @@ public class KpiService {
      * @param projectionList lista de proyecciones con score y weight para ese hotel
      * @return un DTO con el hotel y su promedio ponderado
      */
-    private WeightedKpiResult<String, Double> calculateWeightedAverage(String hotelName, List<SurveyScoreGroupProjection> projectionList) {
+    private WeightedKpiResult calculateWeightedAverage(String hotelName, List<SurveyScoreGroupProjection> projectionList) {
         double numerator = projectionList.stream()
                 .mapToDouble(SurveyScoreGroupProjection::weightedScore)
                 .sum();
 
         double denominator = projectionList.stream()
-                .map(row -> Optional.ofNullable(row.getWeight()).orElse(SurveyScoreGroupProjection.DEFAULT_VAL))
-                .mapToDouble(Long::doubleValue)
+                .map(row -> Optional.ofNullable(row.getWeight()).orElse(SurveyScoreGroupProjection.DEFAULT_VALUE))
+                .mapToDouble(Double::doubleValue)
                 .sum();
 
 
         double weightedAvg = denominator == 0 ? 0.0 : numerator / denominator;
 
-        return new WeightedKpiResult<>(hotelName, weightedAvg);
+        return new WeightedKpiResult(hotelName, weightedAvg);
     }
 }
