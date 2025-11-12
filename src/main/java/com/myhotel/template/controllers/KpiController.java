@@ -9,24 +9,26 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/kpi")
 public class KpiController {
 
-    private final KpiService service;
+    private final IKpiService service;
 
-    public KpiController(KpiService service) {
+    public KpiController(IKpiService service) {
         this.service = service;
     }
 
     @GetMapping("/average-score")
-    public ResponseEntity<?> getWeightedAverageScore() {
-        return ResponseEntity.ok(service.getWeightedAverageScore());
+    public ResponseEntity<ApiResponse<List<WeightedKpiResult>>> getWeightedAverageScore() {
+        return ResponseEntity.ok(ApiResponse.success(service.getWeightedAverageScore()));
     }
 
     @GetMapping("/email-domain-stats")
-    public ResponseEntity<?> getEmailDomainStats() {
-        return ResponseEntity.ok(service.getEmailDomainStats());
+    public ResponseEntity<ApiResponse<List<DomainStatsResult>>> getEmailDomainStats() {
+        return ResponseEntity.ok(ApiResponse.success(service.getEmailDomainStats()));
     }
 
 }

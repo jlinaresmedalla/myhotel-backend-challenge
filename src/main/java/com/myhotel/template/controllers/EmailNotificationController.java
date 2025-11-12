@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class EmailNotificationController {
     private final ISurveyNotificationService notificationService;
 
-    public EmailNotificationController(SurveyNotificationService notificationService) {
+    public EmailNotificationController(ISurveyNotificationService notificationService) {
         this.notificationService = notificationService;
     }
 
     @GetMapping("/send/{surveyResponseId}")
-    public ResponseEntity<?> sendNotification(@PathVariable Long surveyResponseId) {
-        return ResponseEntity.ok(notificationService.notifyGuest(surveyResponseId));
+    public ResponseEntity<ApiResponse<MessageResult>> sendNotification(@PathVariable Long surveyResponseId) {
+        return ResponseEntity.ok(ApiResponse.success(notificationService.notifyGuest(surveyResponseId)));
     }
 }
