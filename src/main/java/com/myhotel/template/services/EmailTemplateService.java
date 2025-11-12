@@ -1,11 +1,17 @@
 package com.myhotel.template.services;
 
+import com.myhotel.template.exceptions.TemplateDataNotFoundException;
+import com.myhotel.template.models.EmailTemplate;
 import com.myhotel.template.projections.EmailTemplateDataProjection;
 import com.myhotel.template.repositories.SurveyResultRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 public class EmailTemplateService {
+
+    private static final String DEFAULT_SUBJECT = "Thank you for your feedback!";
 
     private final SurveyResultRepository repository;
 
@@ -13,25 +19,22 @@ public class EmailTemplateService {
         this.repository = repository;
     }
 
-    public EmailTemplateDataProjection getTemplateData(Long surveyResponseId) {
-        return repository.findEmailTemplateDataBySurveyResultId(surveyResponseId);
-    }
-
-    public String getRecipe(Long surveyResponseId) {
-        EmailTemplateDataProjection templateDataProjection =  this.getTemplateData(surveyResponseId);
-        return templateDataProjection.getGuestEmail();
-    }
-
-
-    public String buildMailMessage(Long surveyResponseId) {
-        EmailTemplateDataProjection templateDataProjection =  this.getTemplateData(surveyResponseId);
-        return String.format("Thanks %s for answering our survey. Kind regards, %s!",
+    public EmailTemplate buildTemplate(Long surveyResponseId) {
+        EmailTemplateDataProjection templateDataProjection = resolveTemplateData(surveyResponseId);
+        String body = String.format(
+                "Thanks %s for answering our survey. Kind regards, %s!",
                 templateDataProjection.getGuestName(),
                 templateDataProjection.getHotelName());
+        return new EmailTemplate(
+                templateDataProjection.getHotelName(),
+                templateDataProjection.getGuestEmail(),
+                DEFAULT_SUBJECT,
+                body
+        );
     }
 
-    public String getSenderName(Long surveyResponseId) {
-        EmailTemplateDataProjection templateData =  this.getTemplateData(surveyResponseId);
-        return templateData.getHotelName();
+    private EmailTemplateDataProjection resolveTemplateData(Long surveyResponseId) {
+        return Optional.ofNullable(repository.findEmailTemplateDataBySurveyResultId(surveyResponseId))
+                .orElseThrow(() -> new TemplateDataNotFoundException(surveyResponseId));
     }
 }

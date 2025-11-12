@@ -12,7 +12,7 @@ public record DomainStatsResult<T, S>(
             throw new IllegalArgumentException("Domain cannot be null");
         }
         if (count == null) {
-            throw new IllegalArgumentException("domainCount cannot be null");
+            throw new IllegalArgumentException("count cannot be null");
         }
     }
 
